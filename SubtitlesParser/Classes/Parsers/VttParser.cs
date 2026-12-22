@@ -71,6 +71,7 @@ namespace SubtitlesParser.Classes.Parsers
                     .Where(l => !string.IsNullOrEmpty(l));
 
                 var item = new SubtitleItem();
+                var hasTimecode = false;
                 foreach (var line in lines)
                 {
                     if (item.StartTime == 0 && item.EndTime == 0)
@@ -79,8 +80,17 @@ namespace SubtitlesParser.Classes.Parsers
                         var success = TryParseTimecodeLine(line, out int startTc, out int endTc);
                         if (success)
                         {
+                            if (hasTimecode)
+                            {
+                                item.Lines.Clear();
+                            }
                             item.StartTime = startTc;
                             item.EndTime = endTc;
+                            hasTimecode = true;
+                        }
+                        else if (hasTimecode)
+                        {
+                            item.Lines.Add(line);
                         }
                     }
                     else
@@ -90,7 +100,7 @@ namespace SubtitlesParser.Classes.Parsers
                     }
                 }
 
-                if ((item.StartTime != 0 || item.EndTime != 0) && item.Lines.Any())
+                if (hasTimecode && item.Lines.Any())
                 {
                     // parsing succeeded
                     items.Add(item);
@@ -132,6 +142,7 @@ namespace SubtitlesParser.Classes.Parsers
                     .Where(l => !string.IsNullOrEmpty(l));
 
                 var item = new SubtitleItem();
+                var hasTimecode = false;
                 foreach (var line in lines)
                 {
                     if (item.StartTime == 0 && item.EndTime == 0)
@@ -140,8 +151,17 @@ namespace SubtitlesParser.Classes.Parsers
                         var success = TryParseTimecodeLine(line, out int startTc, out int endTc);
                         if (success)
                         {
+                            if (hasTimecode)
+                            {
+                                item.Lines.Clear();
+                            }
                             item.StartTime = startTc;
                             item.EndTime = endTc;
+                            hasTimecode = true;
+                        }
+                        else if (hasTimecode)
+                        {
+                            item.Lines.Add(line);
                         }
                     }
                     else
@@ -151,7 +171,7 @@ namespace SubtitlesParser.Classes.Parsers
                     }
                 }
 
-                if ((item.StartTime != 0 || item.EndTime != 0) && item.Lines.Any())
+                if (hasTimecode && item.Lines.Any())
                 {
                     // parsing succeeded
                     items.Add(item);
